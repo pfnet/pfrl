@@ -862,3 +862,16 @@ class TestBatchExperiences(unittest.TestCase):
             list(np.asarray([0.99**3, 0.99**1, 0.99**4], dtype=np.float32)),
         )
         self.assertSequenceEqual(list(batch["next_state"]), list(np.asarray([2, 1, 5])))
+
+
+def test_prioritized_episodic_transition_samples_can_be_batched():
+    rbuf = replay_buffers.PrioritizedEpisodicReplayBuffer(capacity=10)
+    rbuf.append(state=1, action=0, reward=2.0, next_state=3, is_state_terminal=True)
+
+    batch = replay_buffer.batch_experiences(
+        rbuf.sample(1), device=torch.device("cpu"), phi=lambda state: state, gamma=0.9
+    )
+
+    assert batch["state"].tolist() == [1]
+    assert batch["next_state"].tolist() == [3]
+    assert batch["reward"].tolist() == [2.0]

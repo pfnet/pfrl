@@ -42,6 +42,10 @@ class PrioritizedEpisodicReplayBuffer(EpisodicReplayBuffer, PriorityWeightError)
             error_max=error_max,
         )
 
+    def sample(self, n):
+        # Replay consumers expect each experience to be a sequence of transitions.
+        return [[transition] for transition in super().sample(n)]
+
     def sample_episodes(self, n_episodes, max_len=None):
         """Sample n unique samples from this replay buffer"""
         assert len(self.episodic_memory) >= n_episodes
