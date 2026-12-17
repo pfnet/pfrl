@@ -178,7 +178,7 @@ def batch_experiences(experiences, device, phi, gamma, batch_states=batch_states
     batch_exp = {
         "state": batch_states([elem[0]["state"] for elem in experiences], device, phi),
         "action": torch.as_tensor(
-            [elem[0]["action"] for elem in experiences], device=device
+            np.asarray([elem[0]["action"] for elem in experiences]), device=device
         ),
         "reward": torch.as_tensor(
             [
